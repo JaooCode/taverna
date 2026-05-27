@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taverna do Dragão Deitado - Guilda de Heróis</title>
+
+    <style>
+        /* --- ESTILOS GERAIS DO AMBIENTE --- */
+        body {
+            font-family: 'Georgia', serif;
+            background: radial-gradient(circle at 50% 30%, #2c1a10, #0f0805);
+            color: #f5ead4;
+            padding: 30px;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* --- BANNER DE SINALIZAÇÃO --- */
+        .taverna-header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px double #d4af37;
+            padding-bottom: 15px;
+        }
+
+        .taverna-header h1 {
+            color: #d4af37;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px #000;
+            margin: 0;
+        }
+
+        .taverna-header p {
+            color: #a2845e;
+            font-style: italic;
+            margin: 5px 0 0 0;
+        }
+
+        /* --- GRID PRINCIPAL (DIVISÃO EM COLUNAS) --- */
+        .layout-principal {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 992px) {
+            .layout-principal {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- SEÇÃO: MURAL DE PROCURADOS (ESQUERDA) --- */
+        .mural-container {
+            background-color: #23150d;
+            border: 6px solid #3d2516;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: inset 0 0 20px #000, 0 10px 20px rgba(0,0,0,0.7);
+        }
+
+        .mural-titulo {
+            color: #d4af37;
+            font-size: 1.6rem;
+            border-bottom: 2px solid #50331e;
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        /* Grid onde o JavaScript vai injetar os cards */
+        #resultado {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* --- ESTILIZAÇÃO DO CARD (ESTILO PERGAMINHO) --- */
+        .card-aventureiro {
+            background: #edd6b1;
+            color: #1a0f0a;
+            border: 3px solid #bc9d6c;
+            border-radius: 8px;
+            padding: 18px;
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-header h3 {
+            margin: 0 0 5px 0;
+            font-size: 1.3rem;
+            color: #5c1e0c;
+            border-bottom: 1px solid #c8b189;
+            padding-bottom: 3px;
+        }
+
+        .card-detalhes p {
+            margin: 6px 0;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .card-detalhes strong {
+            color: #3d2516;
+        }
+
+        .id-badge {
+            font-size: 0.8rem;
+            color: #7a6348;
+            margin-top: 8px;
+        }
+
+        /* Botões dos Cards */
+        .acoes {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-medieval {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-family: 'Georgia', serif;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: transform 0.1s, filter 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .btn-medieval:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .editar {
+            background-color: #27ae60;
+            color: white;
+            flex: 1;
+        }
+
+        .deletar {
+            background-color: #c0392b;
+            color: white;
+            flex: 1;
+        }
+
+        /* --- SEÇÃO: PERGAMINHO DE ALISTAMENTO (DIREITA) --- */
+        .formulario-container {
+            background: #f4e4c1;
+            color: #2c1a10;
+            border: 4px dashed #a2845e;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            height: fit-content;
+        }
+
+        .formulario-container h2 {
+            margin-top: 0;
+            color: #5c1e0c;
+            text-align: center;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #a2845e;
+            padding-bottom: 10px;
+        }
+
+        .campo-grupo {
+            margin-bottom: 15px;
+        }
+
+        .campo-grupo label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #3d2516;
+            font-size: 0.9rem;
+        }
+
+        form input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #bc9d6c;
+            background-color: #fffdf9;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: sans-serif;
+            font-size: 1rem;
+            color: #1a0f0a;
+        }
+
+        #btnSalvar {
+            width: 100%;
+            background: linear-gradient(to bottom, #d4af37, #aa8416);
+            color: #1a0f0a;
+            border: 1px solid #84650b;
+            padding: 12px;
+            font-size: 1.05rem;
+            margin-top: 10px;
+            font-family: 'Georgia', serif;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+        }
+
+        #btnSalvar:hover {
+            background: linear-gradient(to bottom, #e5c158, #c69b24);
+        }
+    </style>
+</head>
+<body>
+
+<div class="taverna-header">
+    <h1>🛡️ TAVERNA VIRTUAL ⚔️</h1>
+    <p>Guilda de Heróis & Mural de Contratos</p>
+</div>
+
+<div class="layout-principal">
+
+    <div class="mural-container">
+        <h2 class="mural-titulo">📜 Mural de Procurados</h2>
+        <div id="resultado"></div>
+    </div>
+
+    <div class="formulario-container">
+        <h2>✍️ Alistar Herói</h2>
+
+        <form id="formPersonagem">
+            <div class="campo-grupo">
+                <label for="nome">Nome do Aventureiro:</label>
+                <input type="text" id="nome" placeholder="Ex: Gimli, o Valente" required>
+            </div>
+
+            <div class="campo-grupo">
+                <label for="classe">Classe / Vocação:</label>
+                <input type="text" id="classe" placeholder="Ex: Mago, Guerreiro" required>
+            </div>
+
+            <div class="campo-grupo">
+                <label for="nivel">Nível de Poder:</label>
+                <input type="number" id="nivel" placeholder="Ex: 1" min="1" max="99" required>
+            </div>
+
+            <button type="submit" id="btnSalvar">
+                Salvar Personagem
+            </button>
+        </form>
+    </div>
+
+</div>
+
+<script>
+
+    const API = "http://localhost:8080/personagem"
+
+    const form = document.getElementById("formPersonagem")
+    const resultado = document.getElementById("resultado")
+    const btnSalvar = document.getElementById("btnSalvar")
+
+    let editandoId = null
+
+    // LISTAR PERSONAGENS
+    async function carregarPersonagens() {
+
+      try {
+
+        resultado.innerHTML = ""
+
+        const resposta = await fetch(API)
+
+        if (!resposta.ok) {
+          throw new Error("Erro ao buscar personagens")
+        }
+
+        const personagens = await resposta.json()
+
+        personagens.forEach(personagem => {
+
+          // Criando o container do card
+          const card = document.createElement("div")
+          card.className = "card-aventureiro"
+
+          // Estrutura de Header do Card
+          const cardHeader = document.createElement("div")
+          cardHeader.className = "card-header"
+
+          const nome = document.createElement("h3")
+          nome.textContent = personagem.nome // CORRIGIDO: de 'personaje' para 'personagem'
+          cardHeader.appendChild(nome)
+
+          // Corpo de Detalhes do Card
+          const cardDetalhes = document.createElement("div")
+          cardDetalhes.className = "card-detalhes"
+
+          const classe = document.createElement("p")
+          classe.innerHTML = "<strong>Classe:</strong> " + personagem.classe // CORRIGIDO: de 'personaje' para 'personagem'
+
+          const nivel = document.createElement("p")
+          nivel.innerHTML = "<strong>Nível:</strong> " + personagem.nivel // CORRIGIDO: de 'personaje' para 'personagem'
+
+          const id = document.createElement("p")
+          id.className = "id-badge"
+          id.textContent = "ID da Guilda: #" + personagem.id // CORRIGIDO: de 'personaje' para 'personagem'
+
+          cardDetalhes.appendChild(classe)
+          cardDetalhes.appendChild(nivel)
+          cardDetalhes.appendChild(id)
+
+          // Bloco de Ações (Botões)
+          const acoes = document.createElement("div")
+          acoes.className = "acoes"
+
+          // EDITAR
+          const btnEditar = document.createElement("button")
+          btnEditar.textContent = "Editar"
+          btnEditar.className = "btn-medieval editar"
+
+          btnEditar.addEventListener("click", () => {
+
+            editandoId = personagem.id
+
+            document.getElementById("nome").value = personagem.nome
+            document.getElementById("classe").value = personagem.classe
+            document.getElementById("nivel").value = personagem.nivel
+
+            btnSalvar.textContent = "Atualizar Personagem"
+
+            window.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            })
+
+          })
+
+          // DELETAR
+          const btnDeletar = document.createElement("button")
+          btnDeletar.textContent = "Deletar"
+          btnDeletar.className = "btn-medieval deletar"
+
+          btnDeletar.addEventListener("click", async () => {
+
+            const confirmar = confirm("Deseja expulsar este aventureiro da guilda?")
+
+            if (!confirmar) return
+
+            try {
+
+              await fetch(`${API}/${personagem.id}`, {
+                method: "DELETE"
+              })
+
+              carregarPersonagens()
+
+            } catch (erro) {
+
+              console.error(erro)
+
+            }
+
+          })
+
+          acoes.appendChild(btnEditar)
+          acoes.appendChild(btnDeletar)
+
+          // Montagem Final do Card
+          card.appendChild(cardHeader)
+          card.appendChild(cardDetalhes)
+          card.appendChild(acoes)
+
+          resultado.appendChild(card)
+
+        })
+
+      } catch (erro) {
+
+        console.error("ERRO:", erro)
+
+      }
+
+    }
+
+    // SALVAR / ATUALIZAR
+    form.addEventListener("submit", async (event) => {
+
+      event.preventDefault()
+
+      const personagem = {
+        nome: document.getElementById("nome").value,
+        classe: document.getElementById("classe").value,
+        nivel: parseInt(document.getElementById("nivel").value)
+      }
+
+      try {
+
+        // UPDATE
+        if (editandoId !== null) {
+
+          await fetch(`${API}/${editandoId}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(personagem)
+          })
+
+          editandoId = null
+          btnSalvar.textContent = "Salvar Personagem"
+
+        }
+
+        // CREATE
+        else {
+
+          await fetch(API, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(personagem)
+          })
+
+        }
+
+        form.reset()
+        carregarPersonagens()
+
+      } catch (erro) {
+
+        console.error("ERRO:", erro)
+
+      }
+
+    })
+
+    // Executa a carga inicial assim que a página abre
+    carregarPersonagens()
+
+</script>
+
+</body>
+</html>
